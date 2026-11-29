@@ -1,0 +1,853 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>UpscalerViewModel</title>
+<link href="../../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../../styles/style.css" rel="Stylesheet">
+<link href="../../../../styles/main.css" rel="Stylesheet">
+<link href="../../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../../ui-kit/ui-kit.min.js" defer></script><meta id="sdai-docs-seo" name="description" content="Dokka API documentation for SDAI Kotlin Multiplatform, Android, iOS, and shared modules.">
+<link rel="canonical" href="https://sdai.moroz.cc/docs/presentation/generation/com.shifthackz.aisdv1.presentation.generation.upscaler/-upscaler-view-model/index.html">
+<meta property="og:title" content="SDAI Documentation">
+<meta property="og:description" content="Kotlin API documentation for SDAI Android, iOS, and shared modules.">
+<meta property="og:url" content="https://sdai.moroz.cc/docs/presentation/generation/com.shifthackz.aisdv1.presentation.generation.upscaler/-upscaler-view-model/index.html">
+<meta property="og:site_name" content="SDAI">
+<meta property="og:type" content="website">
+<style id="sdai-docs-branding">
+  .sdai-docs-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .sdai-docs-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .sdai-docs-links a:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .sdai-docs-links svg {
+    width: 18px;
+    height: 18px;
+  }
+  @media (max-width: 760px) {
+    .sdai-docs-links {
+      width: 100%;
+      justify-content: flex-start;
+      margin-left: 0;
+      padding: 6px 0;
+    }
+    .sdai-docs-links a {
+      padding: 0 6px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../../index.html" tabindex="1">
+                    SDAI
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+        </div>
+<nav class="sdai-docs-links" aria-label="SDAI documentation links">
+  <a href="https://sdai.moroz.cc/">Main site</a>
+  <a href="https://t.me/sdai_app" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.86 4.58 18.62 19.84c-.24 1.08-.88 1.34-1.78.83l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.98.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.61-.2L6.15 13.43l-4.87-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 3c.88-.33 1.65.2 1.31 1.58Z"/></svg>
+    <span>Telegram</span>
+  </a>
+  <a href="https://discord.gg/jzdR9m8Ves" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.54 5.26A18.1 18.1 0 0 0 15.04 3.86c-.19.34-.42.8-.57 1.16a16.7 16.7 0 0 0-4.99 0 12.3 12.3 0 0 0-.58-1.16 18 18 0 0 0-4.5 1.4C1.55 9.49.78 13.61 1.16 17.68a18.3 18.3 0 0 0 5.51 2.79c.44-.6.84-1.24 1.17-1.91-.64-.24-1.25-.54-1.82-.89.15-.11.3-.23.44-.35a12.96 12.96 0 0 0 11.08 0l.44.35c-.58.35-1.19.65-1.83.89.34.67.73 1.31 1.17 1.91a18.2 18.2 0 0 0 5.52-2.79c.46-4.72-.78-8.81-3.3-12.42ZM8.68 15.18c-1.07 0-1.95-.99-1.95-2.2 0-1.2.86-2.19 1.95-2.19 1.08 0 1.96.99 1.95 2.19 0 1.21-.87 2.2-1.95 2.2Zm6.64 0c-1.07 0-1.95-.99-1.95-2.2 0-1.2.86-2.19 1.95-2.19 1.09 0 1.96.99 1.95 2.19 0 1.21-.86 2.2-1.95 2.2Z"/></svg>
+    <span>Discord</span>
+  </a>
+  <a href="https://www.linkedin.com/company/sdai-app/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z"/></svg>
+    <span>LinkedIn</span>
+  </a>
+</nav>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":presentation:generation/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":presentation:generation/commonMain" data-filter=":presentation:generation/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    SDAI
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="presentation/generation::com.shifthackz.aisdv1.presentation.generation.upscaler/UpscalerViewModel///PointingToDeclaration//-1999068815">
+  <div class="breadcrumbs"><a href="../../index.html">presentation/generation</a><span class="delimiter">/</span><a href="../index.html">com.shifthackz.aisdv1.presentation.generation.upscaler</a><span class="delimiter">/</span><span class="current">UpscalerViewModel</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Upscaler</span><wbr><span>View</span><wbr><span><span>Model</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">UpscalerViewModel</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">diagnostics<span class="token operator">: </span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi.diagnostics/-ui-diagnostics/index.html">UiDiagnostics</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>dispatchers<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.schedulers/-dispatchers-provider/index.html">DispatchersProvider</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>readImage<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-read-upscaler-image-use-case/index.html">ReadUpscalerImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>outputSize<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-upscaler-output-size-use-case/index.html">GetUpscalerOutputSizeUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>upscale<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-upscale-image-use-case/index.html">UpscaleImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>finalize<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-finalize-generation-use-case/index.html">FinalizeGenerationUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>save<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-save-generation-result-use-case/index.html">SaveGenerationResultUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>cache<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.caching/-save-last-result-to-cache-use-case/index.html">SaveLastResultToCacheUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>randomImage<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-random-image-use-case/index.html">GetRandomImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>time<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.time/-time-provider/index.html">TimeProvider</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>restoreGate<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.gateway/-generation-restore-gate/index.html">GenerationRestoreGate</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>picker<span class="token operator">: </span><a href="../../com.shifthackz.aisdv1.presentation.generation.img2img/-image-to-image-platform-actions/index.html">ImageToImagePlatformActions</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>router<span class="token operator">: </span><a href="../../../../core/navigation/com.shifthackz.aisdv1.core.navigation.router/-upscaler-router/index.html">UpscalerRouter</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>buildInfo<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.appbuild/-build-info-provider/index.html">BuildInfoProvider</a><span class="token punctuation">, </span></span><span class="parameter ">gateway<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.gateway/-upscaler-gateway/index.html">UpscalerGateway</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>preferences<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.preference/-preference-manager/index.html">PreferenceManager</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>wakeLock<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.interactor.wakelock/-wake-lock-inter-actor/index.html">WakeLockInterActor</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>platformServices<span class="token operator">: </span><a href="../../../../presentation/components/com.shifthackz.aisdv1.presentation.components.core/-generation-platform-services/index.html">GenerationPlatformServices</a></span></span><span class="token punctuation">)</span> : <a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-base-mvi-view-model/index.html">BaseMviViewModel</a><span class="token operator">&lt;</span><a href="../-upscaler-state/index.html">UpscalerState</a><span class="token punctuation">, </span><a href="../-upscaler-intent/index.html">UpscalerIntent</a><span class="token punctuation">, </span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-mvi-effect/index.html">MviEffect</a><span class="token operator">&gt; </span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/ShiftHackZ/SDAI-KMP/tree/master/presentation/generation/src/commonMain/kotlin/com/shifthackz/aisdv1/presentation/generation/upscaler/UpscalerViewModel.kt#L64">source</a>)</span></span></div><p class="paragraph">Owns standalone input, local progress and the normal generation result/save policy.</p><span class="kdoc-tag"><h4 class="">Author</h4><p class="paragraph">Dmitriy Moroz</p></span><h4 class="tableheader">Parameters</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>diagnostics</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Bounded screen observer.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>dispatchers</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Platform IO and UI dispatchers.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>read</span><wbr><span><span>Image</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Reads original input dimensions without altering selected pixels.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>output</span><wbr><span><span>Size</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Predicts output dimensions from selected input and scale without changing pixels.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>upscale</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Runs dedicated super-resolution without persistence.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>finalize</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Applies the same autosave/media export policy as generation.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>save</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Manual Gallery persistence offered by the common result dialog.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>cache</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Retains unsaved results for normal detail/report navigation.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>random</span><wbr><span><span>Image</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Loads one reference through the application's existing acquisition flow.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>time</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Supplies creation timestamps.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>restore</span><wbr><span><span>Gate</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Serializes image operations against restoration.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>picker</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Composition-bound photo/camera actions.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>router</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Configuration and result navigation owner.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>build</span><wbr><span><span>Info</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Platform artwork and report availability.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>gateway</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Observes the active platform upscaler's lifecycle stages.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>preferences</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Current autosave policy used by the common result modal.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>platform</span><wbr><span><span>Services</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Presents the same foreground success/failure feedback as generation.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>wake</span><wbr><span><span>Lock</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Keeps the device awake using the generation policy during local inference.</p></div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="CONSTRUCTOR">
+        <h2 class="tableheader">Constructors</h2>
+        <div class="table"><a data-name="-759257323%2FConstructors%2F-1999068815" anchor-label="UpscalerViewModel" id="-759257323%2FConstructors%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-upscaler-view-model.html"><span>Upscaler</span><wbr><span>View</span><wbr><span><span>Model</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-759257323%2FConstructors%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">diagnostics<span class="token operator">: </span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi.diagnostics/-ui-diagnostics/index.html">UiDiagnostics</a><span class="token punctuation">, </span></span><span class="parameter ">dispatchers<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.schedulers/-dispatchers-provider/index.html">DispatchersProvider</a><span class="token punctuation">, </span></span><span class="parameter ">readImage<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-read-upscaler-image-use-case/index.html">ReadUpscalerImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">outputSize<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-upscaler-output-size-use-case/index.html">GetUpscalerOutputSizeUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">upscale<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-upscale-image-use-case/index.html">UpscaleImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">finalize<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-finalize-generation-use-case/index.html">FinalizeGenerationUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">save<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-save-generation-result-use-case/index.html">SaveGenerationResultUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">cache<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.caching/-save-last-result-to-cache-use-case/index.html">SaveLastResultToCacheUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">randomImage<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-random-image-use-case/index.html">GetRandomImageUseCase</a><span class="token punctuation">, </span></span><span class="parameter ">time<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.time/-time-provider/index.html">TimeProvider</a><span class="token punctuation">, </span></span><span class="parameter ">restoreGate<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.gateway/-generation-restore-gate/index.html">GenerationRestoreGate</a><span class="token punctuation">, </span></span><span class="parameter ">picker<span class="token operator">: </span><a href="../../com.shifthackz.aisdv1.presentation.generation.img2img/-image-to-image-platform-actions/index.html">ImageToImagePlatformActions</a><span class="token punctuation">, </span></span><span class="parameter ">router<span class="token operator">: </span><a href="../../../../core/navigation/com.shifthackz.aisdv1.core.navigation.router/-upscaler-router/index.html">UpscalerRouter</a><span class="token punctuation">, </span></span><span class="parameter ">buildInfo<span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.appbuild/-build-info-provider/index.html">BuildInfoProvider</a><span class="token punctuation">, </span></span><span class="parameter ">gateway<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.gateway/-upscaler-gateway/index.html">UpscalerGateway</a><span class="token punctuation">, </span></span><span class="parameter ">preferences<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.preference/-preference-manager/index.html">PreferenceManager</a><span class="token punctuation">, </span></span><span class="parameter ">wakeLock<span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.interactor.wakelock/-wake-lock-inter-actor/index.html">WakeLockInterActor</a><span class="token punctuation">, </span></span><span class="parameter ">platformServices<span class="token operator">: </span><a href="../../../../presentation/components/com.shifthackz.aisdv1.presentation.components.core/-generation-platform-services/index.html">GenerationPlatformServices</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-7883239%2FProperties%2F-1999068815" anchor-label="_effect" id="-7883239%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-7883239%2FProperties%2F-1999068815"><span>_</span><wbr><span>effect</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-7883239%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="index.html#-7883239%2FProperties%2F-1999068815">_effect</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.channels/Channel///PointingToDeclaration/">Channel</span><span class="token operator">&lt;</span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-base-mvi-view-model/index.html">E</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2016956383%2FProperties%2F-1999068815" anchor-label="_state" id="2016956383%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#2016956383%2FProperties%2F-1999068815"><span>_</span><wbr><span>state</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2016956383%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="index.html#2016956383%2FProperties%2F-1999068815">_state</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/MutableStateFlow///PointingToDeclaration/">MutableStateFlow</span><span class="token operator">&lt;</span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-base-mvi-view-model/index.html">S</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-212804375%2FProperties%2F-1999068815" anchor-label="buildInfo" id="-212804375%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="build-info.html"><span>build</span><wbr><span><span>Info</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-212804375%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="build-info.html">buildInfo</a><span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.appbuild/-build-info-provider/index.html">BuildInfoProvider</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1933462429%2FProperties%2F-1999068815" anchor-label="cache" id="-1933462429%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="cache.html"><span><span>cache</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1933462429%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="cache.html">cache</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.caching/-save-last-result-to-cache-use-case/index.html">SaveLastResultToCacheUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="629721241%2FProperties%2F-1999068815" anchor-label="currentState" id="629721241%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#629721241%2FProperties%2F-1999068815"><span>current</span><wbr><span><span>State</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="629721241%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">val </span><a href="index.html#629721241%2FProperties%2F-1999068815">currentState</a><span class="token operator">: </span><a href="../-upscaler-state/index.html">UpscalerState</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-967097248%2FProperties%2F-1999068815" anchor-label="diagnosticAttachments" id="-967097248%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-967097248%2FProperties%2F-1999068815"><span>diagnostic</span><wbr><span><span>Attachments</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-967097248%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">var </span><a href="index.html#-967097248%2FProperties%2F-1999068815">diagnosticAttachments</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1197402391%2FProperties%2F-1999068815" anchor-label="diagnosticObserverJob" id="-1197402391%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1197402391%2FProperties%2F-1999068815"><span>diagnostic</span><wbr><span>Observer</span><wbr><span><span>Job</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1197402391%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">var </span><a href="index.html#-1197402391%2FProperties%2F-1999068815">diagnosticObserverJob</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/Job///PointingToDeclaration/">Job</span><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1650782461%2FProperties%2F-1999068815" anchor-label="diagnosticOwner" id="1650782461%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1650782461%2FProperties%2F-1999068815"><span>diagnostic</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1650782461%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="index.html#1650782461%2FProperties%2F-1999068815">diagnosticOwner</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="401571997%2FProperties%2F-1999068815" anchor-label="diagnostics" id="401571997%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#401571997%2FProperties%2F-1999068815"><span><span>diagnostics</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="401571997%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="index.html#401571997%2FProperties%2F-1999068815">diagnostics</a><span class="token operator">: </span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi.diagnostics/-ui-diagnostics/index.html">UiDiagnostics</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="321265273%2FProperties%2F-1999068815" anchor-label="dispatchers" id="321265273%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="dispatchers.html"><span><span>dispatchers</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="321265273%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="dispatchers.html">dispatchers</a><span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.schedulers/-dispatchers-provider/index.html">DispatchersProvider</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1155028288%2FProperties%2F-1999068815" anchor-label="effect" id="-1155028288%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1155028288%2FProperties%2F-1999068815"><span><span>effect</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1155028288%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="index.html#-1155028288%2FProperties%2F-1999068815">effect</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/Flow///PointingToDeclaration/">Flow</span><span class="token operator">&lt;</span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-mvi-effect/index.html">MviEffect</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1348299289%2FProperties%2F-1999068815" anchor-label="effectDispatcher" id="1348299289%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1348299289%2FProperties%2F-1999068815"><span>effect</span><wbr><span><span>Dispatcher</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1348299289%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="index.html#1348299289%2FProperties%2F-1999068815">effectDispatcher</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/CoroutineDispatcher///PointingToDeclaration/">CoroutineDispatcher</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-321179017%2FProperties%2F-1999068815" anchor-label="finalize" id="-321179017%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="finalize.html"><span><span>finalize</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-321179017%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="finalize.html">finalize</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-finalize-generation-use-case/index.html">FinalizeGenerationUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-688096501%2FProperties%2F-1999068815" anchor-label="hasBeenCleared" id="-688096501%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-688096501%2FProperties%2F-1999068815"><span>has</span><wbr><span>Been</span><wbr><span><span>Cleared</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-688096501%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">var </span><a href="index.html#-688096501%2FProperties%2F-1999068815">hasBeenCleared</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="834360862%2FProperties%2F-1999068815" anchor-label="operation" id="834360862%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="operation.html"><span><span>operation</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="834360862%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">var </span><a href="operation.html">operation</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/Job///PointingToDeclaration/">Job</span><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-364707725%2FProperties%2F-1999068815" anchor-label="outputSize" id="-364707725%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="output-size.html"><span>output</span><wbr><span><span>Size</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-364707725%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="output-size.html">outputSize</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-upscaler-output-size-use-case/index.html">GetUpscalerOutputSizeUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1319193095%2FProperties%2F-1999068815" anchor-label="picker" id="1319193095%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="picker.html"><span><span>picker</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1319193095%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="picker.html">picker</a><span class="token operator">: </span><a href="../../com.shifthackz.aisdv1.presentation.generation.img2img/-image-to-image-platform-actions/index.html">ImageToImagePlatformActions</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="302833668%2FProperties%2F-1999068815" anchor-label="platformServices" id="302833668%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="platform-services.html"><span>platform</span><wbr><span><span>Services</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="302833668%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="platform-services.html">platformServices</a><span class="token operator">: </span><a href="../../../../presentation/components/com.shifthackz.aisdv1.presentation.components.core/-generation-platform-services/index.html">GenerationPlatformServices</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="117024685%2FProperties%2F-1999068815" anchor-label="preferences" id="117024685%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="preferences.html"><span><span>preferences</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="117024685%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="preferences.html">preferences</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.preference/-preference-manager/index.html">PreferenceManager</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1774402637%2FProperties%2F-1999068815" anchor-label="randomImage" id="1774402637%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="random-image.html"><span>random</span><wbr><span><span>Image</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1774402637%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="random-image.html">randomImage</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-get-random-image-use-case/index.html">GetRandomImageUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1471834144%2FProperties%2F-1999068815" anchor-label="readImage" id="-1471834144%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-image.html"><span>read</span><wbr><span><span>Image</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1471834144%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="read-image.html">readImage</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-read-upscaler-image-use-case/index.html">ReadUpscalerImageUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1458662732%2FProperties%2F-1999068815" anchor-label="restoreGate" id="1458662732%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="restore-gate.html"><span>restore</span><wbr><span><span>Gate</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1458662732%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="restore-gate.html">restoreGate</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.gateway/-generation-restore-gate/index.html">GenerationRestoreGate</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-963265662%2FProperties%2F-1999068815" anchor-label="resultAction" id="-963265662%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="result-action.html"><span>result</span><wbr><span><span>Action</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-963265662%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">var </span><a href="result-action.html">resultAction</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/Job///PointingToDeclaration/">Job</span><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-613010516%2FProperties%2F-1999068815" anchor-label="router" id="-613010516%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="router.html"><span><span>router</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-613010516%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="router.html">router</a><span class="token operator">: </span><a href="../../../../core/navigation/com.shifthackz.aisdv1.core.navigation.router/-upscaler-router/index.html">UpscalerRouter</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-65138184%2FProperties%2F-1999068815" anchor-label="save" id="-65138184%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="save.html"><span><span>save</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-65138184%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="save.html">save</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-save-generation-result-use-case/index.html">SaveGenerationResultUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1979951704%2FProperties%2F-1999068815" anchor-label="state" id="1979951704%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1979951704%2FProperties%2F-1999068815"><span><span>state</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1979951704%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="index.html#1979951704%2FProperties%2F-1999068815">state</a><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/StateFlow///PointingToDeclaration/">StateFlow</span><span class="token operator">&lt;</span><a href="../-upscaler-state/index.html">UpscalerState</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1474520408%2FProperties%2F-1999068815" anchor-label="time" id="-1474520408%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="time.html"><span><span>time</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1474520408%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="time.html">time</a><span class="token operator">: </span><a href="../../../../core/common/com.shifthackz.aisdv1.core.common.time/-time-provider/index.html">TimeProvider</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1452253450%2FProperties%2F-1999068815" anchor-label="upscale" id="-1452253450%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="upscale.html"><span><span>upscale</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1452253450%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="upscale.html">upscale</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.usecase.generation/-upscale-image-use-case/index.html">UpscaleImageUseCase</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="710808262%2FProperties%2F-1999068815" anchor-label="wakeLock" id="710808262%2FProperties%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="wake-lock.html"><span>wake</span><wbr><span><span>Lock</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="710808262%2FProperties%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">val </span><a href="wake-lock.html">wakeLock</a><span class="token operator">: </span><a href="../../../../domain/com.shifthackz.aisdv1.domain.interactor.wakelock/-wake-lock-inter-actor/index.html">WakeLockInterActor</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="709085196%2FFunctions%2F-1999068815" anchor-label="acquire" id="709085196%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="acquire.html"><span><span>acquire</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="709085196%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">fun </span><a href="acquire.html"><span class="token function">acquire</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">load<span class="token operator">: </span><span class="token keyword">suspend </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Retains one acquisition until validated original bytes are available; overlapping clicks are ignored.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-462089743%2FFunctions%2F-1999068815" anchor-label="addCloseable" id="-462089743%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#2068605057%2FFunctions%2F-1999068815"><span>add</span><wbr><span><span>Closeable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-462089743%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">expect </span><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#2068605057%2FFunctions%2F-1999068815"><span class="token function">addCloseable</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">closeable<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html">AutoCloseable</a></span></span><span class="token punctuation">)</span></div><div class="symbol monospace"><span class="token keyword">expect </span><span class="token keyword">fun </span><a href="index.html#2093014716%2FFunctions%2F-1999068815"><span class="token function">addCloseable</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">closeable<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html">AutoCloseable</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1967297662%2FFunctions%2F-1999068815" anchor-label="attachDiagnostics" id="-1967297662%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1967297662%2FFunctions%2F-1999068815"><span>attach</span><wbr><span><span>Diagnostics</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1967297662%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="index.html#-1967297662%2FFunctions%2F-1999068815"><span class="token function">attachDiagnostics</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1936886459%2FFunctions%2F-1999068815" anchor-label="clear" id="-1936886459%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1936886459%2FFunctions%2F-1999068815"><span><span>clear</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1936886459%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://developer.android.com/reference/kotlin/androidx/annotation/MainThread.html"><span class="token annotation builtin">MainThread</span></a></div></div><span class="token keyword">internal </span><span class="token keyword">expect </span><span class="token keyword">fun </span><a href="index.html#-1936886459%2FFunctions%2F-1999068815"><span class="token function">clear</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1779036171%2FFunctions%2F-1999068815" anchor-label="emitEffect" id="-1779036171%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1779036171%2FFunctions%2F-1999068815"><span>emit</span><wbr><span><span>Effect</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1779036171%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">fun </span><a href="index.html#-1779036171%2FFunctions%2F-1999068815"><span class="token function">emitEffect</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">effect<span class="token operator">: </span><a href="../../../../core/ui/com.shifthackz.aisdv1.core.mvi/-mvi-effect/index.html">MviEffect</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1383838475%2FFunctions%2F-1999068815" anchor-label="emitState" id="-1383838475%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1383838475%2FFunctions%2F-1999068815"><span>emit</span><wbr><span><span>State</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1383838475%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">fun </span><a href="index.html#-1383838475%2FFunctions%2F-1999068815"><span class="token function">emitState</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">state<span class="token operator">: </span><a href="../-upscaler-state/index.html">UpscalerState</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1102255800%2FFunctions%2F-1999068815" anchor-label="getCloseable" id="1102255800%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1102255800%2FFunctions%2F-1999068815"><span>get</span><wbr><span><span>Closeable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1102255800%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">expect </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="index.html#1102255800%2FFunctions%2F-1999068815">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html">AutoCloseable</a><span class="token operator">&gt; </span><a href="index.html#1102255800%2FFunctions%2F-1999068815"><span class="token function">getCloseable</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html#1102255800%2FFunctions%2F-1999068815">T</a><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1252033859%2FFunctions%2F-1999068815" anchor-label="launch" id="1252033859%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1252033859%2FFunctions%2F-1999068815"><span><span>launch</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1252033859%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">fun </span><a href="index.html#1252033859%2FFunctions%2F-1999068815"><span class="token function">launch</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">dispatcher<span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/CoroutineDispatcher///PointingToDeclaration/">CoroutineDispatcher</span><span class="token punctuation">, </span></span><span class="parameter ">start<span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/CoroutineStart///PointingToDeclaration/">CoroutineStart</span><span class="token punctuation">, </span></span><span class="parameter ">block<span class="token operator">: </span><span class="token keyword">suspend </span><span data-unresolved-link="kotlinx.coroutines/CoroutineScope///PointingToDeclaration/">CoroutineScope</span><span class="token punctuation">.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines/Job///PointingToDeclaration/">Job</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1831297124%2FFunctions%2F-1999068815" anchor-label="onCleared" id="-1831297124%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1831297124%2FFunctions%2F-1999068815"><span>on</span><wbr><span><span>Cleared</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1831297124%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="index.html#-1831297124%2FFunctions%2F-1999068815"><span class="token function">onCleared</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="557057826%2FFunctions%2F-1999068815" anchor-label="onDiagnosticCaptureChanged" id="557057826%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#557057826%2FFunctions%2F-1999068815"><span>on</span><wbr><span>Diagnostic</span><wbr><span>Capture</span><wbr><span><span>Changed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="557057826%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#557057826%2FFunctions%2F-1999068815"><span class="token function">onDiagnosticCaptureChanged</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">isCapturing<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1169855500%2FFunctions%2F-1999068815" anchor-label="performResultAction" id="1169855500%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="perform-result-action.html"><span>perform</span><wbr><span>Result</span><wbr><span><span>Action</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1169855500%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">fun </span><a href="perform-result-action.html"><span class="token function">performResultAction</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">action<span class="token operator">: </span><span class="token keyword">suspend </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Serializes result actions so repeated modal taps cannot duplicate Gallery writes.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-38959344%2FFunctions%2F-1999068815" anchor-label="processIntent" id="-38959344%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="process-intent.html"><span>process</span><wbr><span><span>Intent</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-38959344%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="process-intent.html"><span class="token function">processIntent</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">intent<span class="token operator">: </span><a href="../-upscaler-intent/index.html">UpscalerIntent</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Dispatches one input, inference or shared-modal action while retaining captured image bytes.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2000794026%2FFunctions%2F-1999068815" anchor-label="runUpscale" id="-2000794026%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="run-upscale.html"><span>run</span><wbr><span><span>Upscale</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2000794026%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">private </span><span class="token keyword">fun </span><a href="run-upscale.html"><span class="token function">runUpscale</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">shouldAllowDownscale<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Captures input once, runs native inference, then publishes the common result modal after finalization.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2049862131%2FFunctions%2F-1999068815" anchor-label="updateState" id="-2049862131%2FFunctions%2F-1999068815" data-filterable-set=":presentation:generation/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":presentation:generation/commonMain" data-filterable-set=":presentation:generation/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-2049862131%2FFunctions%2F-1999068815"><span>update</span><wbr><span><span>State</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2049862131%2FFunctions%2F-1999068815"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":presentation:generation/commonMain"><div class="symbol monospace"><span class="token keyword">protected </span><span class="token keyword">fun </span><a href="index.html#-2049862131%2FFunctions%2F-1999068815"><span class="token function">updateState</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">mutation<span class="token operator">: </span><span class="token punctuation">(</span><a href="../-upscaler-state/index.html">UpscalerState</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../-upscaler-state/index.html">UpscalerState</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
