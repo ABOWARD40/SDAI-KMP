@@ -5,11 +5,15 @@ import com.shifthackz.aisdv1.core.common.appbuild.BuildType
 import com.shifthackz.aisdv1.core.common.platform.Platform
 import com.shifthackz.aisdv1.core.common.schedulers.DispatchersProvider
 import com.shifthackz.aisdv1.core.navigation.LaunchSource
+import com.shifthackz.aisdv1.core.navigation.router.ServerSetupRouter
+import com.shifthackz.aisdv1.domain.entity.AuthorizationStorageFailure
 import com.shifthackz.aisdv1.domain.entity.Configuration
 import com.shifthackz.aisdv1.domain.entity.LocalAiModel
 import com.shifthackz.aisdv1.domain.entity.LocalModelCatalogResult
 import com.shifthackz.aisdv1.domain.entity.MnnBackend
+import com.shifthackz.aisdv1.domain.entity.OpenAiCompatibleConnection
 import com.shifthackz.aisdv1.domain.entity.ServerSource
+import com.shifthackz.aisdv1.domain.feature.auth.AuthorizationCredentials
 import com.shifthackz.aisdv1.domain.feature.openaioauth.OpenAiOAuthGateway
 import com.shifthackz.aisdv1.domain.preference.PreferenceManager
 import com.shifthackz.aisdv1.domain.usecase.downloadable.GetCachedLocalModelCatalogUseCase
@@ -18,7 +22,10 @@ import com.shifthackz.aisdv1.domain.entity.DownloadState
 import com.shifthackz.aisdv1.presentation.components.service.storage.StorageUsageObserver
 import com.shifthackz.aisdv1.domain.usecase.downloadable.RefreshLocalModelCatalogUseCase
 import com.shifthackz.aisdv1.domain.usecase.settings.ConnectToMnnUseCase
+import com.shifthackz.aisdv1.domain.usecase.settings.ConnectToOpenAiCompatibleUseCase
 import com.shifthackz.aisdv1.domain.usecase.settings.GetConfigurationUseCase
+import com.shifthackz.aisdv1.domain.usecase.settings.ResetAuthorizationCredentialsUseCase
+import com.shifthackz.aisdv1.domain.usecase.settings.RetryAuthorizationStorageUseCase
 import com.shifthackz.aisdv1.domain.entity.isServerSourceAvailableOnAndroid
 import com.shifthackz.aisdv1.domain.entity.isServerSourceAvailableOnPlatform
 import io.mockk.coEvery
@@ -43,11 +50,14 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 /**
- * Verifies independent catalog recovery in setup without replacing pending fields or persisted run settings.
+ * Exercises catalog work, credential recovery, and connection completion through setup intents.
  *
  * @author Dmitriy Moroz
  */
@@ -56,10 +66,15 @@ class ServerSetupCatalogRefreshTest {
     private val getCachedLocalModelCatalogUseCase = mockk<GetCachedLocalModelCatalogUseCase>()
     private val batches = MutableStateFlow<List<ModelDownloadBatch>>(emptyList())
     private val modelDownloadManager = mockk<ModelDownloadManager>(relaxed = true)
+    private val errors = mutableListOf<Throwable>()
     private val deleteModelUseCase = mockk<DeleteModelUseCase>()
     private val refreshLocalModelCatalogUseCase = mockk<RefreshLocalModelCatalogUseCase>()
     private val getConfigurationUseCase = mockk<GetConfigurationUseCase>()
     private val connectToMnnUseCase = mockk<ConnectToMnnUseCase>()
+    private val connectToOpenAiCompatibleUseCase = mockk<ConnectToOpenAiCompatibleUseCase>()
+    private val retryAuthorizationStorage = mockk<RetryAuthorizationStorageUseCase>()
+    private val resetAuthorizationCredentials = mockk<ResetAuthorizationCredentialsUseCase>()
+    private val router = mockk<ServerSetupRouter>(relaxUnitFun = true)
     private val preferenceManager = mockk<PreferenceManager>(relaxed = true)
     private val storageUsageObserver = mockk<StorageUsageObserver>(relaxed = true)
     private val openAiOAuthGateway = mockk<OpenAiOAuthGateway>()
@@ -570,8 +585,330 @@ class ServerSetupCatalogRefreshTest {
             verify(exactly = 0) { storageUsageObserver.notifyChanged() }
         }
 
+    @Test
+    fun `given unavailable authorization storage and a pending endpoint edit, retry is pressed twice, expected one recovery with the draft intact`() =
+        runTest {
+            // Given
+            val original = Configuration(
+                source = ServerSource.AUTOMATIC1111,
+                serverUrl = "https://saved.example.com",
+                authorizationStorageFailure = AuthorizationStorageFailure.Reason.UNAVAILABLE,
+            )
+            coEvery { getConfigurationUseCase() } returns original
+            val pending = CompletableDeferred<Unit>()
+            coEvery { retryAuthorizationStorage() } coAnswers { pending.await() }
+            val model = createViewModel()
+            advanceUntilIdle()
+            val draftUrl = "https://edited.example.com"
+            model.processIntent(ServerSetupIntent.UpdateServerUrl(draftUrl))
+            val restored = AuthorizationCredentials.HttpBasic("test-user", "test-password")
+
+            // When
+            model.processIntent(ServerSetupIntent.RetryAuthorizationStorage)
+            model.processIntent(ServerSetupIntent.RetryAuthorizationStorage)
+            runCurrent()
+            assertTrue(model.state.value.isAuthorizationStorageBusy)
+            coEvery { getConfigurationUseCase() } returns original.copy(
+                authorizationStorageFailure = null,
+                authCredentials = restored,
+            )
+            pending.complete(Unit)
+            advanceUntilIdle()
+
+            // Then
+            coVerify(exactly = 1) { retryAuthorizationStorage() }
+            assertFalse(model.state.value.isAuthorizationStorageBusy)
+            assertNull(model.state.value.authorizationStorageFailure)
+            assertEquals(draftUrl, model.state.value.serverUrl)
+            assertEquals(restored, model.state.value.credentialsDomain())
+        }
+
+    @Test
+    fun `given unreadable authorization storage, reset is cancelled and then explicitly confirmed, expected one reset and any failure remains visible`() =
+        runTest {
+            // Given
+            val originalReason = AuthorizationStorageFailure.Reason.UNREADABLE
+            val resetFailure = AuthorizationStorageFailure.Reason.PERSISTENCE
+            coEvery { getConfigurationUseCase() } returns Configuration(
+                source = ServerSource.AUTOMATIC1111,
+                authorizationStorageFailure = originalReason,
+            )
+            coEvery { resetAuthorizationCredentials() } throws AuthorizationStorageFailure(
+                resetFailure
+            )
+            val model = createViewModel()
+            advanceUntilIdle()
+
+            // When
+            model.processIntent(ServerSetupIntent.RequestAuthorizationReset)
+            model.processIntent(ServerSetupIntent.CancelAuthorizationReset)
+            model.processIntent(ServerSetupIntent.ConfirmAuthorizationReset)
+            runCurrent()
+            coVerify(exactly = 0) { resetAuthorizationCredentials() }
+            model.processIntent(ServerSetupIntent.RequestAuthorizationReset)
+            model.processIntent(ServerSetupIntent.ConfirmAuthorizationReset)
+            advanceUntilIdle()
+
+            // Then
+            coVerify(exactly = 1) { resetAuthorizationCredentials() }
+            assertEquals(resetFailure, model.state.value.authorizationStorageFailure)
+            assertFalse(model.state.value.isAuthorizationResetConfirmationVisible)
+            assertFalse(model.state.value.isAuthorizationStorageBusy)
+        }
+
+    @Test
+    fun `given compatible endpoint with unavailable model discovery, setup is acknowledged, expected one connection and navigation after confirmation`() =
+        runTest {
+            // Given
+            val endpoint = "https://models.example.com/api/v1"
+            coEvery { getConfigurationUseCase() } returns Configuration(
+                source = ServerSource.OPEN_AI_COMPATIBLE,
+                openAiCompatibleUrl = endpoint,
+            )
+            coEvery { connectToOpenAiCompatibleUseCase(endpoint, "") } returns Result.success(
+                OpenAiCompatibleConnection.UNVERIFIED
+            )
+            val model = createViewModel()
+            advanceUntilIdle()
+
+            // When
+            model.processIntent(ServerSetupIntent.MainButtonClick)
+            model.processIntent(ServerSetupIntent.MainButtonClick)
+            advanceUntilIdle()
+            assertEquals(ServerSetupState.Modal.ConnectionUnverified, model.state.value.modal)
+            verify(exactly = 0) { router.navigateToPostSetupConfigLoader() }
+            model.processIntent(ServerSetupIntent.AcknowledgeUnverifiedConnection)
+
+            // Then
+            coVerify(exactly = 1) { connectToOpenAiCompatibleUseCase(endpoint, "") }
+            verify(exactly = 1) { router.navigateToPostSetupConfigLoader() }
+            assertEquals(ServerSetupState.Modal.None, model.state.value.modal)
+        }
+
+    @Test
+    fun `given a catalog model is available but absent, its action button is pressed, expected source selection without scheduling`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = false)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val row = model.state.value.localMnnModels.single { it.id == catalogModel.id }
+
+            // When
+            model.processIntent(ServerSetupIntent.LocalModel.ClickReduce(row))
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                ServerSetupState.Modal.SelectDownloadSource(catalogModel.id, LocalAiModel.Type.Mnn),
+                model.state.value.modal,
+            )
+            coVerify(exactly = 0) { modelDownloadManager.start(any(), any()) }
+        }
+
+    @Test
+    fun `given download source is chosen for a catalog model, scheduling throws, expected error dialog and no active row`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = false)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val row = model.state.value.localMnnModels.single { it.id == catalogModel.id }
+            val failure = IllegalStateException("Work could not be queued")
+            coEvery { modelDownloadManager.start(any(), false) } throws failure
+            model.processIntent(ServerSetupIntent.LocalModel.ClickReduce(row))
+
+            // When
+            model.processIntent(
+                ServerSetupIntent.LocalModel.DownloadConfirm(
+                    row.id,
+                    catalogModel.sources.single(),
+                    LocalAiModel.Type.Mnn
+                )
+            )
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                ServerSetupState.Modal.Error(checkNotNull(failure.message)),
+                model.state.value.modal
+            )
+            assertEquals(listOf<Throwable>(failure), errors)
+            assertTrue(model.state.value.modelDownloadBatches.isEmpty())
+        }
+
+    @Test
+    fun `given a catalog model download is already active, another source confirmation arrives, expected existing transfer retained`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = false)
+            val running = ModelDownloadBatch(
+                LocalAiModel.Type.Mnn,
+                catalogModel.id,
+                DownloadState.Downloading(32),
+                isBatch = false
+            )
+            batches.value = listOf(running)
+            val model = createViewModel()
+            advanceUntilIdle()
+
+            // When
+            model.processIntent(
+                ServerSetupIntent.LocalModel.DownloadConfirm(
+                    catalogModel.id,
+                    catalogModel.sources.single(),
+                    LocalAiModel.Type.Mnn
+                )
+            )
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(listOf(running), model.state.value.modelDownloadBatches)
+            coVerify(exactly = 0) { modelDownloadManager.start(any(), any()) }
+        }
+
+    @Test
+    fun `given an installed MNN catalog model is confirmed for removal after a provider change, deletion finishes, expected only captured catalog updated`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = true)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val row = model.state.value.localMnnModels.single { it.id == catalogModel.id }
+            model.processIntent(ServerSetupIntent.LocalModel.ClickReduce(row))
+            assertEquals(
+                ServerSetupState.Modal.DeleteLocalModelConfirm(row, LocalAiModel.Type.Mnn),
+                model.state.value.modal
+            )
+            model.processIntent(ServerSetupIntent.UpdateServerMode(ServerSource.LOCAL_MICROSOFT_ONNX))
+
+            // When
+            model.processIntent(
+                ServerSetupIntent.LocalModel.DeleteConfirm(
+                    row,
+                    LocalAiModel.Type.Mnn
+                )
+            )
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(ServerSource.LOCAL_MICROSOFT_ONNX, model.state.value.mode)
+            assertEquals(ServerSetupState.Modal.None, model.state.value.modal)
+            assertFalse(model.state.value.localMnnModels.single { it.id == catalogModel.id }.downloaded)
+            coVerify(exactly = 1) { deleteModelUseCase(catalogModel.id) }
+            verify(exactly = 1) { storageUsageObserver.notifyChanged() }
+        }
+
+    @Test
+    fun `given deletion fails for a downloaded catalog model, the operation completes, expected model and storage summary left intact`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = true)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val row = model.state.value.localMnnModels.single { it.id == catalogModel.id }
+            val failure = IllegalStateException("Model still in use")
+            coEvery { deleteModelUseCase(row.id) } throws failure
+
+            // When
+            model.processIntent(
+                ServerSetupIntent.LocalModel.DeleteConfirm(
+                    row,
+                    LocalAiModel.Type.Mnn
+                )
+            )
+            advanceUntilIdle()
+
+            // Then
+            assertTrue(model.state.value.localMnnModels.single { it.id == catalogModel.id }.downloaded)
+            assertEquals(listOf<Throwable>(failure), errors)
+            verify(exactly = 0) { storageUsageObserver.notifyChanged() }
+        }
+
+    @Test
+    fun `given another provider owns active downloads, the replacement is confirmed but cannot start, expected existing batch and failure shown`() =
+        runTest {
+            // Given
+            val running = ModelDownloadBatch(LocalAiModel.Type.ONNX, workId = "running")
+            batches.value = listOf(running)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val failure = IllegalStateException("Could not replace existing downloads")
+            coEvery {
+                modelDownloadManager.start(
+                    ModelDownloadRequest(LocalAiModel.Type.Mnn),
+                    true
+                )
+            } throws failure
+            model.processIntent(ServerSetupIntent.DownloadAllModels)
+
+            // When
+            model.processIntent(ServerSetupIntent.ConfirmModelDownloadSwitch)
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(listOf(running), model.state.value.modelDownloadBatches)
+            assertEquals(
+                ServerSetupState.Modal.Error(checkNotNull(failure.message)),
+                model.state.value.modal
+            )
+            assertEquals(listOf<Throwable>(failure), errors)
+        }
+
+    @Test
+    fun `given an active model worker owned by this setup fails, terminal state arrives, expected dialog and storage invalidation`() =
+        runTest {
+            // Given
+            val catalogModel = catalogFixture(downloaded = false)
+            val running = ModelDownloadBatch(
+                LocalAiModel.Type.Mnn,
+                catalogModel.id,
+                DownloadState.Downloading(37),
+                isBatch = false,
+                workId = "model-work"
+            )
+            batches.value = listOf(running)
+            val model = createViewModel()
+            advanceUntilIdle()
+            val failure = IllegalStateException("Model download was interrupted")
+
+            // When
+            batches.value =
+                listOf(running.copy(progress = DownloadState.Error(failure), isRunning = false))
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                ServerSetupState.Modal.Error(checkNotNull(failure.message)),
+                model.state.value.modal
+            )
+            assertEquals(listOf<Throwable>(failure), errors)
+            verify(exactly = 1) { storageUsageObserver.notifyChanged() }
+            assertFalse(model.state.value.localMnnModels.single { it.id == catalogModel.id }.downloaded)
+        }
+
     /**
-     * Binds the production setup reducer to one virtual scheduler and its real lifecycle cancellation.
+     * Sets up the same owned catalog item across startup, refresh, and worker reconciliation.
+     *
+     * @param downloaded Whether the item is already installed in the app's catalog.
+     * @author Dmitriy Moroz
+     */
+    private fun catalogFixture(downloaded: Boolean): LocalAiModel {
+        val item = LocalAiModel.CustomMnn.copy(
+            id = "mnn-catalog-model",
+            sources = listOf("https://example.test/catalog-model.zip"),
+            downloaded = downloaded,
+        )
+        val models = listOf(LocalAiModel.CustomMnn, item)
+        coEvery { getCachedLocalModelCatalogUseCase(LocalAiModel.Type.Mnn) } returns models
+        coEvery { refreshLocalModelCatalogUseCase(LocalAiModel.Type.Mnn) } returns LocalModelCatalogResult(
+            models
+        )
+        return item
+    }
+
+    /**
+     * Binds setup intents and asynchronous work to one test scheduler and its lifecycle cancellation.
      *
      * @author Dmitriy Moroz
      */
@@ -604,7 +941,7 @@ class ServerSetupCatalogRefreshTest {
             connectToSdxlUseCase = mockk(relaxed = true),
             connectToCoreMlUseCase = mockk(relaxed = true),
             connectToBonsaiUseCase = mockk(relaxed = true),
-            connectToOpenAiCompatibleUseCase = mockk(relaxed = true),
+            connectToOpenAiCompatibleUseCase = connectToOpenAiCompatibleUseCase,
             connectToEasyDiffusionUseCase = mockk(relaxed = true),
             connectToOpenAiUseCase = mockk(relaxed = true),
             connectToStabilityAiUseCase = mockk(relaxed = true),
@@ -615,11 +952,12 @@ class ServerSetupCatalogRefreshTest {
             storageUsageObserver = storageUsageObserver,
             linksProvider = mockk(relaxed = true),
             preferenceManager = preferenceManager,
-            router = mockk(relaxed = true),
+            router = router,
             openAiOAuthGateway = openAiOAuthGateway,
             setServerConfigurationUseCase = mockk(relaxed = true),
-            retryAuthorizationStorageUseCase = mockk(relaxed = true),
-            resetAuthorizationCredentialsUseCase = mockk(relaxed = true),
+            retryAuthorizationStorageUseCase = retryAuthorizationStorage,
+            resetAuthorizationCredentialsUseCase = resetAuthorizationCredentials,
+            onError = errors::add,
         ).also { viewModel = it }
     }
 }

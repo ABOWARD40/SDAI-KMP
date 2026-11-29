@@ -23,6 +23,8 @@ kotlin {
         }
         androidUnitTest.dependencies {
             implementation(libs.test.junit)
+            implementation(libs.test.coroutines)
+            implementation(libs.test.roboelectric)
         }
     }
 }
