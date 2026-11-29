@@ -1,3 +1,4 @@
+import com.android.build.api.variant.HostTestBuilder
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 
@@ -26,6 +27,13 @@ android {
         }
         isReturnDefaultValues = true
         isIncludeAndroidResources = true
+    }
+}
+
+if (providers.environmentVariable("SDAI_RELEASE_FLAVOR").isPresent) {
+    // Release packaging uses only JDK 17, and AGP resolves test launchers during variant setup.
+    androidComponents.beforeVariants { variant ->
+        variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
     }
 }
 

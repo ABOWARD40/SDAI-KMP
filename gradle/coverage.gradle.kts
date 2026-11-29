@@ -20,17 +20,17 @@ val ciCoverage = tasks.register<JacocoReport>("ciCoverage") {
     }
 }
 
-// Variant tasks exist after Android has finalized every project's configuration.
+// Resolve variant tasks only when the coverage report is requested.
 gradle.projectsEvaluated {
-    val coverageProjects = subprojects.filter { it.plugins.hasPlugin("generic.jacoco") }
-    require(coverageProjects.isNotEmpty()) { "No Android/JVM coverage modules were discovered." }
-    coverageProjects.forEach { module ->
-        val selectedTests = module.tasks.named("ciCoverage")
-        val reports = module.tasks.withType<JacocoReport>().filter {
-            it.name == "jacocoDebugReport" || it.name == "jacocoFullDebugReport"
-        }
-        require(reports.size == 1) { "Expected one CI coverage variant in ${module.path}." }
-        ciCoverage.configure {
+    ciCoverage.configure {
+        val coverageProjects = subprojects.filter { it.plugins.hasPlugin("generic.jacoco") }
+        require(coverageProjects.isNotEmpty()) { "No Android/JVM coverage modules were discovered." }
+        coverageProjects.forEach { module ->
+            val selectedTests = module.tasks.named("ciCoverage")
+            val reports = module.tasks.withType<JacocoReport>().filter {
+                it.name == "jacocoDebugReport" || it.name == "jacocoFullDebugReport"
+            }
+            require(reports.size == 1) { "Expected one CI coverage variant in ${module.path}." }
             dependsOn(selectedTests)
             classDirectories.from(reports.map { it.classDirectories })
             sourceDirectories.from(reports.map { it.sourceDirectories })
