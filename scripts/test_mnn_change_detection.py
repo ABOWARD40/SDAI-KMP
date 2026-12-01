@@ -140,6 +140,63 @@ class MnnChangeDetectionTests(unittest.TestCase):
                 self.assertEqual("has-mnn-changes=true", output)
                 self.assertIn(path + " (MNN-owned file)", summary)
 
+    def test_given_iap_swift_source_when_only_body_changes_expected_mnn_jobs_skipped(self):
+        # Given
+        path = "feature/iap/swift/AppBridge/StoreKitIapRuntime.swift"
+        self.write(path, "class StoreKitIapRuntime {\n  let count = 1\n}\n")
+        self.base = self.commit()
+        self.write(path, "class StoreKitIapRuntime {\n  let count = 2\n}\n")
+        self.commit()
+        # When
+        output, summary = self.detect()
+        # Then
+        self.assertEqual("has-mnn-changes=false", output)
+        self.assertNotIn("IAP native integration source", summary)
+
+    def test_given_iap_kotlin_and_domain_api_when_body_changes_expected_mnn_jobs_skipped(self):
+        # Given
+        paths = (
+            "feature/iap/src/iosMain/kotlin/com/example/IosIapRuntime.kt",
+            "feature/iap/src/commonMain/kotlin/com/example/di/IapModule.kt",
+            "domain/src/commonMain/kotlin/com/example/entity/IapProduct.kt",
+            "domain/src/commonMain/kotlin/com/example/entity/IapPurchaseStatus.kt",
+            "domain/src/commonMain/kotlin/com/example/entity/TipProducts.kt",
+            "domain/src/commonMain/kotlin/com/example/gateway/IapGateway.kt",
+            "domain/src/commonMain/kotlin/com/example/usecase/donate/PurchaseTipUseCase.kt",
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                self.write(path, "val value = 1\n")
+                self.base = self.commit()
+                self.write(path, "val value = 2\n")
+                self.commit()
+                # When
+                output, _ = self.detect()
+                # Then
+                self.assertEqual("has-mnn-changes=false", output)
+
+    def test_given_iap_host_wiring_when_native_reference_changes_expected_mnn_jobs_skipped(self):
+        # Given
+        sources = (
+            ("app/ios/iosApp/AIStableDiffusionIOSApp.swift", "installIosIapRuntime(koin)\n"),
+            ("app/ios/iosApp.xcodeproj/project.pbxproj", "StoreKitIapRuntime.swift in Sources\n"),
+            ("presentation/app/build.gradle.kts", 'export(project(":feature:iap"))\n'),
+            ("settings.gradle.kts", 'include(":feature:iap")\n'),
+            ("presentation/app/src/commonMain/kotlin/KoinBootstrap.kt", "    iapModule,\n"),
+            ("presentation/app/src/commonMain/kotlin/Runtime.kt", "import com.example.feature.iap.di.install\n"),
+        )
+        for path, content in sources:
+            with self.subTest(path=path):
+                self.write(path, "unrelated configuration\n")
+                self.base = self.commit()
+                self.write(path, content)
+                self.commit()
+                # When
+                output, summary = self.detect()
+                # Then
+                self.assertEqual("has-mnn-changes=false", output)
+                self.assertNotIn("changed MNN reference", summary)
+
     def test_given_mnn_production_file_when_body_changes_without_name_expected_native_jobs_run(self):
         # Given
         self.write("data/src/commonMain/kotlin/MnnModelStore.kt", "return 2\n")

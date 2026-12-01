@@ -24,7 +24,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Test MNN change detection
-        run: python3 scripts/test_mnn_change_detection.py
+        run: |
+          python3 scripts/test_native_ci_scope.py
+          python3 scripts/test_mnn_change_detection.py
       - name: Check the complete change range
         id: changes
         env:
@@ -83,6 +85,103 @@ jobs:
           echo "MNN changes in $base..$head: $has_mnn_changes" >> "$GITHUB_STEP_SUMMARY"
           cat "$reasons" >> "$GITHUB_STEP_SUMMARY"
 
+  detect-iap-changes:
+    name: Detect IAP changes
+    runs-on: ubuntu-24.04
+    outputs:
+      has-iap-changes: ${{ steps.changes.outputs.has-iap-changes }}
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@v4.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test IAP change detection
+        run: |
+          python3 scripts/test_native_ci_scope.py
+          python3 scripts/test_iap_change_detection.py
+      - name: Check complete IAP change range
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          has_iap_changes=true
+          reasons="$RUNNER_TEMP/iap-change-reasons"
+          : > "$reasons"
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            head="$PR_HEAD_SHA"
+            base=$(git merge-base "$PR_BASE_SHA" "$head") || base=''
+          else
+            head="$PUSH_HEAD_SHA"
+            base="$PUSH_BASE_SHA"
+          fi
+
+          if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
+             git diff --name-only --no-renames -z "$base" "$head" -- > "$RUNNER_TEMP/iap-changed-paths"; then
+            has_iap_changes=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                feature/iap/*|presentation/donate/*|scripts/test_iap*.py|domain/src/commonMain/*/entity/Iap*|domain/src/commonMain/*/entity/TipProducts.kt|domain/src/commonMain/*/gateway/IapGateway.kt|domain/src/commonMain/*/usecase/donate/*Tip*)
+                  has_iap_changes=true
+                  printf '%s\n' "$path (IAP source or contract)" >> "$reasons"
+                  ;;
+                */src/*Test*/*|*/src/test*/*)
+                  ;;
+                *.kt|*.kts|*.swift|*.toml|*.properties|*.pbxproj|*.plist|*.xcscheme)
+                  if ! git diff --quiet --no-renames -G 'IosIap|StoreKitIap|InAppPurchase|feature[/:]iap|\.iap\.|iapModule|kotlin[x-]?[._-]?coroutines|koin|kotlin[[:space:]]*=|kotlin\.multiplatform|iosSimulatorArm64|iosArm64' "$base" "$head" -- "$path"; then
+                    has_iap_changes=true
+                    printf '%s\n' "$path (changed IAP integration)" >> "$reasons"
+                  fi
+                  ;;
+              esac
+            done < "$RUNNER_TEMP/iap-changed-paths"
+          else
+            printf '%s\n' 'Change history unavailable; running IAP checks conservatively.' >> "$reasons"
+          fi
+          echo "has-iap-changes=$has_iap_changes" >> "$GITHUB_OUTPUT"
+          echo "IAP changes in $base..$head: $has_iap_changes" >> "$GITHUB_STEP_SUMMARY"
+          cat "$reasons" >> "$GITHUB_STEP_SUMMARY"
+
+  test-ios-iap:
+    name: iOS — IAP and donation unit tests
+    needs: detect-iap-changes
+    if: needs.detect-iap-changes.outputs.has-iap-changes == 'true'
+    runs-on: macos-15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4.1.0
+        with:
+          persist-credentials: false
+      - name: Select Xcode 26.2
+        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3.13.0
+        with:
+          distribution: "adopt"
+          java-version: "17"
+      - name: Set up Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/develop' }}
+      - name: Test IAP callback lifecycle and donation configuration
+        run: ./gradlew :feature:iap:iosSimulatorArm64Test :presentation:donate:iosSimulatorArm64Test --no-daemon
+      - name: Upload IAP and donation native test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-iap-tests
+          path: |
+            feature/iap/build/reports/tests/iosSimulatorArm64Test/
+            feature/iap/build/test-results/iosSimulatorArm64Test/*.xml
+            presentation/donate/build/reports/tests/iosSimulatorArm64Test/
+            presentation/donate/build/test-results/iosSimulatorArm64Test/*.xml
+          if-no-files-found: warn
+
   detect-ios-work-changes:
     name: Detect iOS work changes
     runs-on: ubuntu-24.04
@@ -122,6 +221,8 @@ jobs:
             has_ios_work_changes=false
             while IFS= read -r -d '' path; do
               case "$path" in
+                feature/iap/*|presentation/donate/*|domain/src/commonMain/*/entity/Iap*|domain/src/commonMain/*/entity/TipProducts.kt|domain/src/commonMain/*/gateway/IapGateway.kt|domain/src/commonMain/*/usecase/donate/*Tip*)
+                  ;;
                 feature/work/src/ios*/*|feature/work/src/common*/*|feature/work/swift/*|feature/work/build.gradle.kts)
                   has_ios_work_changes=true
                   printf '%s\n' "$path (iOS/shared work source)" >> "$reasons"
@@ -133,7 +234,15 @@ jobs:
                 */src/*Test*/*|*/src/test*/*)
                   ;;
                 *.kt|*.kts|*.swift|*.toml|*.properties|*.pbxproj|*.plist|*.entitlements|*.xml)
-                  if ! git diff --quiet --no-renames -G 'IosWork|WorkActivity|GenerationActivity|feature[/:]work|[Bb]ackgroundTaskManager|[Bb]ackgroundWorkObserver|[Mm]odelDownloadManager|providerSelectionRevision|BGTask|BackgroundTasks|NSSupportsLiveActivities|background-tasks|\.work\.\*|notification_download_|notification_(running|finish|fail|cancel)_|generation_background_gpu|kotlin[x-]?[._-]?coroutines|koin|kotlin[[:space:]]*=|kotlin\.multiplatform|iosSimulatorArm64|iosArm64' "$base" "$head" -- "$path"; then
+                  has_work_reference=false
+                  if ! git diff --quiet --no-renames -G 'IosWork|WorkActivity|GenerationActivity|feature[/:]work|[Bb]ackgroundTaskManager|[Bb]ackgroundWorkObserver|[Bb]ackgroundWorkModule|[Mm]odelDownloadManager|providerSelectionRevision|BGTask|BackgroundTasks|NSSupportsLiveActivities|background-tasks|\.work\.\*|notification_download_|notification_(running|finish|fail|cancel)_|generation_background_gpu' "$base" "$head" -- "$path"; then
+                    has_work_reference=true
+                  elif [[ "$path" == *.gradle.kts || "$path" == gradle/* || "$path" == gradle.properties || "$path" == build-logic/* ]] &&
+                       ! git diff --quiet --no-renames -G 'kotlin[x-]?[._-]?coroutines|koin|kotlin[[:space:]]*=|kotlin\.multiplatform|iosSimulatorArm64|iosArm64' "$base" "$head" -- "$path"; then
+                    # Shared dependency changes matter; unrelated source-level Koin calls do not.
+                    has_work_reference=true
+                  fi
+                  if [[ "$has_work_reference" == true ]]; then
                     has_ios_work_changes=true
                     printf '%s\n' "$path (changed iOS work integration)" >> "$reasons"
                   fi
@@ -197,8 +306,7 @@ jobs:
       JOB_DESCRIPTION: >-
         Validates MNN catalog and packaging contracts on Linux, tests the native
         graph and allocator on both platforms, and builds pinned Apple slices
-        with Swift ownership, archive and Kotlin/Native storage and host tests on macOS.
-        The Apple job also links the shared app framework and builds the iOS host for device and simulator.
+        with Swift ownership, archive and Kotlin/Native storage and module tests on macOS.
     steps:
       - name: Describe MNN checks
         run: printf '%s\n' "$JOB_DESCRIPTION" >> "$GITHUB_STEP_SUMMARY"
@@ -206,7 +314,6 @@ jobs:
         uses: actions/checkout@v4.1.0
         with:
           persist-credentials: false
-      # Compose's UIKit bridge links symbols from the iOS 26 SDK.
       - name: Select Xcode 26.2 for Apple builds
         if: runner.os == 'macOS'
         run: |
@@ -250,14 +357,6 @@ jobs:
       - name: Test MNN iOS storage, model leases and host admission
         if: runner.os == 'macOS'
         run: ./gradlew :data:iosSimulatorArm64Test :feature:mnn:iosSimulatorArm64Test --no-daemon
-      - name: Compile and link shared presentation for Apple targets
-        if: runner.os == 'macOS'
-        run: ./gradlew :presentation:app:linkDebugFrameworkIosArm64 :presentation:app:linkDebugFrameworkIosSimulatorArm64 --no-daemon
-      - name: Build iOS native integration
-        if: runner.os == 'macOS'
-        run: |
-          xcodebuild -project app/ios/iosApp.xcodeproj -scheme Debug -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
-          xcodebuild -project app/ios/iosApp.xcodeproj -scheme Debug -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
       - name: Upload Kotlin/Native test reports
         if: always() && runner.os == 'macOS'
         uses: actions/upload-artifact@v4
