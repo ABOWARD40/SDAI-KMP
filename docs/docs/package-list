@@ -48,6 +48,7 @@ $dokka.location:com.shifthackz.aisdv1.feature.coreml/CoreMlDiffusionImpl/observe
 $dokka.location:com.shifthackz.aisdv1.feature.coreml/CoreMlDiffusionImpl/process/#com.shifthackz.aisdv1.domain.entity.ImageToImagePayload#kotlin.String/PointingToDeclaration/feature/coreml/com.shifthackz.aisdv1.feature.coreml/[ios]-core-ml-diffusion-impl/process.html
 $dokka.location:com.shifthackz.aisdv1.feature.coreml/CoreMlDiffusionImpl/process/#com.shifthackz.aisdv1.domain.entity.TextToImagePayload#kotlin.String/PointingToDeclaration/feature/coreml/com.shifthackz.aisdv1.feature.coreml/[ios]-core-ml-diffusion-impl/process.html
 $dokka.location:com.shifthackz.aisdv1.feature.coreml/CoreMlDiffusionImpl/statusFlow/#/PointingToDeclaration/feature/coreml/com.shifthackz.aisdv1.feature.coreml/[ios]-core-ml-diffusion-impl/status-flow.html
+$dokka.location:com.shifthackz.aisdv1.feature.iap.di//androidIapModule/#/PointingToDeclaration/feature/iap/com.shifthackz.aisdv1.feature.iap.di/[android-playstore]android-iap-module.html
 $dokka.location:com.shifthackz.aisdv1.feature.mediapipe/MediaPipeImpl///PointingToDeclaration/feature/mediapipe/com.shifthackz.aisdv1.feature.mediapipe/[android-playstore]-media-pipe-impl/index.html
 $dokka.location:com.shifthackz.aisdv1.feature.mediapipe/MediaPipeImpl/MediaPipeImpl/#/PointingToDeclaration/feature/mediapipe/com.shifthackz.aisdv1.feature.mediapipe/[android-foss]-media-pipe-impl/-media-pipe-impl.html
 $dokka.location:com.shifthackz.aisdv1.feature.mediapipe/MediaPipeImpl/MediaPipeImpl/#android.content.Context/PointingToDeclaration/feature/mediapipe/com.shifthackz.aisdv1.feature.mediapipe/[android-playstore]-media-pipe-impl/-media-pipe-impl.html
@@ -314,6 +315,9 @@ com.shifthackz.aisdv1.feature.civitai.di
 module:feature/coreml
 com.shifthackz.aisdv1.feature.coreml
 com.shifthackz.aisdv1.feature.coreml.di
+module:feature/iap
+com.shifthackz.aisdv1.feature.iap
+com.shifthackz.aisdv1.feature.iap.di
 module:feature/mediapipe
 com.shifthackz.aisdv1.feature.mediapipe
 com.shifthackz.aisdv1.feature.mediapipe.di
@@ -455,6 +459,7 @@ com.shifthackz.aisdv1.presentation.components.widget.connectivity
 com.shifthackz.aisdv1.presentation.components.widget.dialog
 com.shifthackz.aisdv1.presentation.components.widget.engine
 com.shifthackz.aisdv1.presentation.components.widget.error
+com.shifthackz.aisdv1.presentation.components.widget.feedback
 com.shifthackz.aisdv1.presentation.components.widget.frame
 com.shifthackz.aisdv1.presentation.components.widget.help
 com.shifthackz.aisdv1.presentation.components.widget.icon
@@ -497,7 +502,11 @@ com.shifthackz.aisdv1.presentation.debug.preview
 module:presentation/donate
 com.shifthackz.aisdv1.presentation.donate
 com.shifthackz.aisdv1.presentation.donate.di
+com.shifthackz.aisdv1.presentation.donate.options
 com.shifthackz.aisdv1.presentation.donate.preview
+com.shifthackz.aisdv1.presentation.donate.supporters
+com.shifthackz.aisdv1.presentation.donate.tipjar
+com.shifthackz.aisdv1.presentation.donate.ways
 module:presentation/faq
 com.shifthackz.aisdv1.presentation.faq
 com.shifthackz.aisdv1.presentation.faq.content
