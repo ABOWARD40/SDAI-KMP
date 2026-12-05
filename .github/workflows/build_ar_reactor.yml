@@ -18,6 +18,7 @@ jobs:
           git checkout -q --force 04ff9d96aab209895b3baec7f90c6409941cefd4
           git apply /tmp/ar-reactor.patch
           git status --short | head -50
+          git submodule update --init --recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
