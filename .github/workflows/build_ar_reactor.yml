@@ -22,7 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Accept licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
       - name: Build
         run: ./gradlew :app:assembleFullDebug --no-daemon -Dkotlin.native.ignoreDisabledTargets=true -Pkotlin.native.ignoreDisabledTargets=true
       - uses: actions/upload-artifact@v4
