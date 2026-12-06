@@ -25,8 +25,12 @@ jobs:
           java-version: 21
       - name: Accept licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2 || true
+          free -m
       - name: Build
-        run: ./gradlew :app:assembleFullDebug --no-daemon -Dkotlin.native.ignoreDisabledTargets=true -Pkotlin.native.ignoreDisabledTargets=true
+        run: ./gradlew :app:assembleFullDebug --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Pkotlin.compiler.execution.strategy=in-process -Dkotlin.native.ignoreDisabledTargets=true -Pkotlin.native.ignoreDisabledTargets=true
       - uses: actions/upload-artifact@v4
         with:
           name: sdai-ar-reactor-full-debug
