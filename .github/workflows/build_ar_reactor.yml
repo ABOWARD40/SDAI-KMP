@@ -9,13 +9,13 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Keep patch, switch to upstream tag 1.3.1 and apply patch
+      - name: Keep patch, switch to upstream tag 1.4.0 and apply patch
         run: |
           base64 -d ar-patch.b64 | gunzip > /tmp/ar-reactor.patch
           git config user.email ci@example.com
           git config user.name ci
-          git fetch --no-tags https://github.com/ShiftHackZ/SDAI-KMP.git tag 1.3.1
-          git checkout -q --force 04ff9d96aab209895b3baec7f90c6409941cefd4
+          git fetch --no-tags https://github.com/ShiftHackZ/SDAI-KMP.git tag 1.4.0
+          git checkout -q --force 83f38992e623d2d1f510365a387a29aa0993e2b1
           git apply /tmp/ar-reactor.patch
           git status --short | head -50
           git submodule update --init --recursive
